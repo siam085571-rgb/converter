@@ -110,6 +110,7 @@ class MainActivity : Activity() {
                     var pageNumber = 0
                     var page: PdfDocument.Page? = null
                     var y = 0f
+                    var pageHasContent = false
                     fun newPage() {
                         page?.let { pdf.finishPage(it) }
                         pageNumber++
@@ -117,13 +118,15 @@ class MainActivity : Activity() {
                         page = pdf.startPage(info)
                         page!!.canvas.drawColor(android.graphics.Color.WHITE)
                         y = margin
+                        pageHasContent = false
                     }
                     fun ensureSpace(height: Float) { if (page == null || y + height > pageH - margin) newPage() }
                     newPage()
                     for (i in 0 until arr.length()) {
                         val block = arr.getJSONObject(i)
                         when (block.optString("type")) {
-                            "break" -> newPage()
+                            "pageStart" -> { if (pageHasContent) newPage() }
+                            "break" -> { if (pageHasContent) newPage() }
                             "breakline" -> { y += 9f; ensureSpace(8f) }
                             "image" -> {
                                 val raw = block.optString("data")
@@ -136,7 +139,7 @@ class MainActivity : Activity() {
                                         ensureSpace(h + 16f)
                                         val dst = RectF((pageW-w)/2f, y, (pageW+w)/2f, y+h)
                                         page!!.canvas.drawBitmap(bitmap, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-                                        y += h + 14f; bitmap.recycle()
+                                        y += h + 14f; pageHasContent = true; bitmap.recycle()
                                     }
                                 }
                             }
@@ -149,10 +152,10 @@ class MainActivity : Activity() {
                                 for (word in words) {
                                     val test = if (line.isEmpty()) word else "$line $word"
                                     if (paint.measureText(test) > maxW && line.isNotEmpty()) {
-                                        ensureSpace(lineHeight); page!!.canvas.drawText(line, margin, y, paint); y += lineHeight; line = word
+                                        ensureSpace(lineHeight); page!!.canvas.drawText(line, margin, y, paint); y += lineHeight; pageHasContent = true; line = word
                                     } else line = test
                                 }
-                                if (line.isNotEmpty()) { ensureSpace(lineHeight); page!!.canvas.drawText(line, margin, y, paint); y += lineHeight }
+                                if (line.isNotEmpty()) { ensureSpace(lineHeight); page!!.canvas.drawText(line, margin, y, paint); y += lineHeight; pageHasContent = true }
                                 y += 4f
                             }
                         }

@@ -35,10 +35,11 @@ async function convertPdf(){
     img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Image could not be read'))};
     img.src=url;
    });
+   blocks.push({type:'pageStart'});
    blocks.push({type:'image',data});
-   blocks.push({type:'breakline'});
   }
   if(hasWriting) {
+   blocks.push({type:'pageStart'});
    blocks.push(...collectInlineDocumentBlocks());
    const name=($('pdfName').value||'Document').trim();
    NativeApp.createMixedPdf(JSON.stringify(blocks),name);
@@ -137,4 +138,4 @@ function openImageView(i){viewedImageIndex=i;const item=images[i];if(!item)retur
 function editViewedImage(action){const item=images[viewedImageIndex];if(!item)return;if(action==='rotate')item.rotation=(item.rotation+90)%360;else item.filter=action;openImageView(viewedImageIndex);renderImages()}
 async function insertViewedImageToDoc(){const item=images[viewedImageIndex];if(!item)return;const data=await fileToDataUrl(item.file);openEditor();const img=document.createElement('img');img.src=data;img.className='doc-inserted-image';$('documentEditor').append(img,document.createElement('p'));toast('Image added to document')}
 function collectDocumentBlocks(){const root=$('documentEditor');const blocks=[];function walk(node,styleTag='p'){if(node.nodeType===Node.TEXT_NODE){const t=node.textContent.replace(/\s+/g,' ').trim();if(t)blocks.push({type:'text',text:t,tag:styleTag});return}if(node.nodeType!==Node.ELEMENT_NODE)return;const tag=node.tagName.toLowerCase();if(tag==='img'){blocks.push({type:'image',data:node.src});return}if(tag==='br'){blocks.push({type:'text',text:' ',tag:styleTag});return}if(tag==='div'&&node.classList.contains('doc-page-break')){blocks.push({type:'break'});return}if(['p','h1','h2','h3','li','div'].includes(tag)){for(const child of node.childNodes)walk(child,tag);blocks.push({type:'breakline',tag});return}for(const child of node.childNodes)walk(child,styleTag)}for(const child of root.childNodes)walk(child);return blocks}
-function exportDocumentPdf(){const blocks=collectDocumentBlocks();if(!blocks.length){toast('Please write something first');return}const name=($('editorName').value||'My Document').trim();try{NativeApp.createMixedPdf(JSON.stringify(blocks),name);toast('Creating your document PDF…')}catch(e){toast('PDF export is unavailable in this build')}}
+function exportDocumentPdf(){const blocks=collectDocumentBlocks();if(!blocks.length){toast('Please write something first');return}blocks.unshift({type:'pageStart'});const name=($('editorName').value||'My Document').trim();try{NativeApp.createMixedPdf(JSON.stringify(blocks),name);toast('Creating A4 document PDF…')}catch(e){toast('PDF export is unavailable in this build')}}

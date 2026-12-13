@@ -27,3 +27,7 @@ body.dark .editor-bottom{background:#111827}
 .blank-page-editor{min-height:420px;max-height:none;margin:10px 0;padding:22px 18px;border-radius:5px;overflow-y:auto;white-space:normal}
 .blank-page-editor:empty:before{content:'এখানে লেখা শুরু করুন…';color:#9aa5b5}
 .blank-page-editor p{min-height:1.5em;margin:0 0 10px}
+
+/* A4 paper proportions for both document writing areas */
+#documentEditor.document-paper{width:100%;max-width:595px;min-height:0;aspect-ratio:210 / 297;margin:12px auto;padding:clamp(18px,5vw,42px);overflow-y:auto;overflow-wrap:anywhere;background:#fff;color:#182235;border:1px solid #dbe2ec;box-shadow:0 3px 12px #0001;}
+#blankPageEditor.blank-page-editor{width:100%;max-width:595px;min-height:0;aspect-ratio:210 / 297;margin:10px auto;padding:clamp(18px,5vw,42px);overflow-y:auto;overflow-wrap:anywhere;background:#fff;color:#182235;border:1px solid #dbe2ec;}
