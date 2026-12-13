@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import android.provider.MediaStore
 import android.content.ContentValues
+import android.database.Cursor
 import android.util.Base64
 import android.widget.Toast
 import android.net.Uri
@@ -97,6 +98,50 @@ class MainActivity : Activity() {
                 }
             }
         }
+
+        @JavascriptInterface fun openPdf(filename: String) {
+            runOnUiThread {
+                try {
+                    val uri = findPdfUri(filename) ?: throw Exception("PDF not found in Downloads")
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/pdf")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(intent, "Open PDF"))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, e.message ?: "Cannot open PDF", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface fun sharePdf(filename: String) {
+            runOnUiThread {
+                try {
+                    val uri = findPdfUri(filename) ?: throw Exception("PDF not found in Downloads")
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(intent, "Share PDF"))
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, e.message ?: "Cannot share PDF", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        private fun findPdfUri(filename: String): Uri? {
+            val projection = arrayOf(MediaStore.Downloads._ID)
+            val selection = "${MediaStore.Downloads.DISPLAY_NAME} = ?"
+            contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, selection, arrayOf(filename), null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID))
+                    return Uri.withAppendedPath(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id.toString())
+                }
+            }
+            return null
+        }
+
         @JavascriptInterface fun toast(message:String) { runOnUiThread { Toast.makeText(this@MainActivity,message,Toast.LENGTH_SHORT).show() } }
     }
 

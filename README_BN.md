@@ -33,3 +33,11 @@ Camera capture, true auto-edge-detection/crop editor, PDF merge/split/compress, 
 - App চালু হলে Logo Splash + loading progress দেখিয়ে সরাসরি Home Dashboard খুলবে।
 - কোনো Firebase, database, account বা server প্রয়োজন নেই।
 - History এই ডিভাইসের local storage-এ থাকে।
+
+
+## উন্নত History ও PDF actions
+- History ও Home-এ PDF নাম দিয়ে সার্চ।
+- History থেকে PDF সরানো বা সম্পূর্ণ conversion history clear করা।
+- History এবং conversion success screen থেকে Android Share sheet দিয়ে PDF শেয়ার।
+- History থেকে PDF খুলতে Android-এর উপযুক্ত PDF viewer বেছে নেওয়া যায়।
+- মনে রাখবেন: Merge/Split/Compress, PDF-to-image, OCR, crop editor এখনো এই ZIP-এ বাস্তবায়িত নয়; UI-তে দেখানো থাকলেও এগুলোকে চালু বলা যাবে না।

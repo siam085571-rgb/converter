@@ -11,14 +11,39 @@ function rotateAll(){images.forEach(x=>x.rotation=(x.rotation+90)%360);renderIma
 function setFilter(f){filter=f;images.forEach(x=>x.filter=f);toast('Filter selected: '+f+' (preview filter support is basic)')}
 function cropInfo(){toast('Crop editor is not included in this build yet.')}
 function autoCropInfo(){toast('Auto edge detection needs an image-processing library; planned for next build.')}
-function toolInfo(n){toast(n+' requires the PDF tools module, not enabled in this APK build yet.')}
-function renameInfo(){toast('Use your Files app to rename the saved PDF in Downloads.')}
-function shareInfo(){toast('Open Downloads in Files and use Share for '+pdfNameNow)}
+function toolInfo(n){toast(n+' is not available in this version yet.')}
+function renameInfo(){toast('Rename the PDF from your phone Files app in Downloads.')}
+function shareInfo(){if(!pdfNameNow){toast('No PDF selected');return}NativeApp.sharePdf(pdfNameNow)}
 async function convertPdf(){if(!images.length){toast('Please select images first');return}toast('Preparing PDF…');try{let data=[];for(const item of images){data.push(await new Promise((resolve,reject)=>{let img=new Image(),url=URL.createObjectURL(item.file);img.onload=()=>{let c=document.createElement('canvas'),ctx=c.getContext('2d');let swap=Math.abs(item.rotation)%180===90;c.width=swap?img.height:img.width;c.height=swap?img.width:img.height;ctx.translate(c.width/2,c.height/2);ctx.rotate(item.rotation*Math.PI/180);ctx.filter=cssFilter(item.filter);ctx.drawImage(img,-img.width/2,-img.height/2);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',Number($('quality').value)/100))};img.onerror=reject;img.src=url}))}NativeApp.createPdf(JSON.stringify(data),$('pdfName').value,Number($('quality').value),$('orientation').value==='Landscape')}catch(e){toast('Could not process selected images')}}
 function cssFilter(f){return ({gray:'grayscale(1)',bw:'grayscale(1) contrast(2)',document:'grayscale(1) contrast(1.7)',bright:'brightness(1.2)',contrast:'contrast(1.3)',color:'saturate(1.5)'})[f]||'none'}
 function pdfDone(name,pages){pdfNameNow=name;$('successName').textContent=name;$('detailName').textContent=name;$('successPages').textContent=pages+' Pages';$('detailPages').textContent=pages+' Pages';let h=JSON.parse(localStorage.getItem('pic2pdf_history')||'[]');h.unshift({name,pages,date:new Date().toLocaleString()});localStorage.setItem('pic2pdf_history',JSON.stringify(h.slice(0,50)));renderHistory();showTab('success')}
 function pdfFailed(msg){toast('PDF error: '+msg)}
-function renderHistory(){let h=JSON.parse(localStorage.getItem('pic2pdf_history')||'[]');let html=h.length?h.map(x=>`<div class="card">▤　<b>${x.name}</b><br><small>${x.pages} pages • ${x.date}</small></div>`).join(''):'<div class="empty">No conversions yet.</div>';$('recent').innerHTML=h.slice(0,4).map(x=>`<div class="card">▤　<b>${x.name}</b><br><small>${x.pages} pages • ${x.date}</small></div>`).join('')||html;$('historyList').innerHTML=html}
+function openHistoryPdf(name){NativeApp.openPdf(name)}
+function shareHistoryPdf(name){NativeApp.sharePdf(name)}
+function clearHistory(){if(!confirm('Clear conversion history on this device?'))return;localStorage.removeItem('pic2pdf_history');renderHistory();toast('History cleared')}
+function searchRecent(){renderHistory()}
+function renderHistory(){
+ let h=JSON.parse(localStorage.getItem('pic2pdf_history')||'[]');
+ const active=document.activeElement?.id; const q=((active==='homeSearch'?$('homeSearch').value:($('historySearch')?.value||$('homeSearch')?.value||'')).trim()).toLowerCase();
+ const filtered=h.filter(x=>(x.name||'').toLowerCase().includes(q));
+ const makeCard=x=>{
+   const card=document.createElement('div');card.className='card';
+   const title=document.createElement('b');title.textContent='▤　'+x.name;
+   const meta=document.createElement('small');meta.textContent=(x.pages||0)+' pages • '+(x.date||'');
+   const actions=document.createElement('div');actions.className='three';
+   const open=document.createElement('button');open.textContent='View';open.onclick=()=>openHistoryPdf(x.name);
+   const share=document.createElement('button');share.textContent='Share';share.onclick=()=>shareHistoryPdf(x.name);
+   const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{let all=JSON.parse(localStorage.getItem('pic2pdf_history')||'[]');all=all.filter(y=>y.name!==x.name||y.date!==x.date);localStorage.setItem('pic2pdf_history',JSON.stringify(all));renderHistory()};
+   actions.append(open,share,remove);card.append(title,document.createElement('br'),meta,actions);return card;
+ };
+ const recent=$('recent');recent.innerHTML='';
+ filtered.slice(0,4).forEach(x=>recent.append(makeCard(x)));
+ if(!filtered.length)recent.textContent=h.length?'No matching PDFs.':'No conversions yet.';
+ const list=$('historyList');list.innerHTML='';
+ filtered.forEach(x=>list.append(makeCard(x)));
+ if(!filtered.length)list.textContent=h.length?'No matching PDFs.':'No conversions yet.';
+}
+
 function toggleDark(){document.body.classList.toggle('dark',$('darkToggle').checked);localStorage.setItem('pic2pdf_dark',$('darkToggle').checked?'1':'0')}
 if(localStorage.getItem('pic2pdf_dark')==='1'){$('darkToggle').checked=true;document.body.classList.add('dark')}
 renderHistory();
