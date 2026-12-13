@@ -41,3 +41,12 @@ Camera capture, true auto-edge-detection/crop editor, PDF merge/split/compress, 
 - History এবং conversion success screen থেকে Android Share sheet দিয়ে PDF শেয়ার।
 - History থেকে PDF খুলতে Android-এর উপযুক্ত PDF viewer বেছে নেওয়া যায়।
 - মনে রাখবেন: Merge/Split/Compress, PDF-to-image, OCR, crop editor এখনো এই ZIP-এ বাস্তবায়িত নয়; UI-তে দেখানো থাকলেও এগুলোকে চালু বলা যাবে না।
+
+## নতুন Document Editor
+- Home থেকে Write Document খুলে সাদা পেজে লেখা যায়।
+- Bold, Italic, Underline, Heading, font size, alignment ও bullet list আছে।
+- Gallery থেকে ছবি যোগ করে লেখার সঙ্গে একই PDF-এ রাখা যায়।
+- Page Break এবং PDF Export আছে।
+- Convert-এর thumbnail-এ ট্যাপ করলে image preview/edit screen খোলে; rotate, grayscale, B&W এবং document-এ যোগ করার সুবিধা আছে।
+
+নোট: এটি হালকা offline editor; Microsoft Word-এর সব advanced feature (যেমন পূর্ণ page layout, table, headers/footers, spell-check dictionary) এখনো নেই।

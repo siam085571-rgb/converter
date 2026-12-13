@@ -99,6 +99,85 @@ class MainActivity : Activity() {
             }
         }
 
+        @JavascriptInterface fun createMixedPdf(json: String, name: String) {
+            runOnUiThread {
+                try {
+                    val arr = JSONArray(json)
+                    val pdf = PdfDocument()
+                    val pageW = 595; val pageH = 842
+                    val margin = 42f; val maxW = pageW - margin * 2
+                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 12f }
+                    var pageNumber = 0
+                    var page: PdfDocument.Page? = null
+                    var y = 0f
+                    fun newPage() {
+                        page?.let { pdf.finishPage(it) }
+                        pageNumber++
+                        val info = PdfDocument.PageInfo.Builder(pageW, pageH, pageNumber).create()
+                        page = pdf.startPage(info)
+                        page!!.canvas.drawColor(android.graphics.Color.WHITE)
+                        y = margin
+                    }
+                    fun ensureSpace(height: Float) { if (page == null || y + height > pageH - margin) newPage() }
+                    newPage()
+                    for (i in 0 until arr.length()) {
+                        val block = arr.getJSONObject(i)
+                        when (block.optString("type")) {
+                            "break" -> newPage()
+                            "breakline" -> { y += 9f; ensureSpace(8f) }
+                            "image" -> {
+                                val raw = block.optString("data")
+                                if (raw.startsWith("data:")) {
+                                    val bytes = Base64.decode(raw.substringAfter(","), Base64.DEFAULT)
+                                    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                    if (bitmap != null) {
+                                        val scale = minOf(maxW / bitmap.width, 300f / bitmap.height, 1f)
+                                        val w = bitmap.width * scale; val h = bitmap.height * scale
+                                        ensureSpace(h + 16f)
+                                        val dst = RectF((pageW-w)/2f, y, (pageW+w)/2f, y+h)
+                                        page!!.canvas.drawBitmap(bitmap, null, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+                                        y += h + 14f; bitmap.recycle()
+                                    }
+                                }
+                            }
+                            "text" -> {
+                                val text = block.optString("text").replace("\n", " ")
+                                val tag = block.optString("tag")
+                                paint.textSize = when(tag) { "h1" -> 22f; "h2" -> 18f; "h3" -> 15f; else -> 12f }
+                                val words = text.split(Regex("\\s+")); var line = ""
+                                val lineHeight = paint.textSize * 1.55f
+                                for (word in words) {
+                                    val test = if (line.isEmpty()) word else "$line $word"
+                                    if (paint.measureText(test) > maxW && line.isNotEmpty()) {
+                                        ensureSpace(lineHeight); page!!.canvas.drawText(line, margin, y, paint); y += lineHeight; line = word
+                                    } else line = test
+                                }
+                                if (line.isNotEmpty()) { ensureSpace(lineHeight); page!!.canvas.drawText(line, margin, y, paint); y += lineHeight }
+                                y += 4f
+                            }
+                        }
+                    }
+                    page?.let { pdf.finishPage(it) }
+                    val safe = name.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { "Document" }.take(60)
+                    val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                    val filename = "${safe}_${stamp}.pdf"
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, filename)
+                        put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+                        put(MediaStore.Downloads.IS_PENDING, 1)
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw Exception("Cannot create file")
+                    contentResolver.openOutputStream(uri)?.use { pdf.writeTo(it) } ?: throw Exception("Cannot write PDF")
+                    values.clear(); values.put(MediaStore.Downloads.IS_PENDING, 0)
+                    contentResolver.update(uri, values, null, null)
+                    pdf.close()
+                    web.evaluateJavascript("pdfDone('${filename}',${pageNumber})", null)
+                } catch (e: Exception) {
+                    web.evaluateJavascript("pdfFailed('${(e.message ?: "Error").replace("'", "") }')", null)
+                }
+            }
+        }
+
         @JavascriptInterface fun openPdf(filename: String) {
             runOnUiThread {
                 try {
