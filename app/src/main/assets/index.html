@@ -14,7 +14,7 @@
 <button type="button" onclick="formatInline('insertUnorderedList')">• List</button>
 <button type="button" onclick="formatInline('justifyLeft')">☰</button>
 <button type="button" onclick="formatInline('justifyCenter')">≡</button>
-<select onchange="formatInline('formatBlock',this.value)"><option value="P">Normal</option><option value="H1">Heading</option><option value="H2">Subheading</option></select>
+<select onchange="formatInline('formatBlock',this.value)"><option value="P">Normal</option><option value="H1">Heading</option><option value="H2">Subheading</option></select><label class="font-size-control">Size <select onchange="applyInlineFontSize(this.value)"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option></select></label>
 </div>
 <div id="blankPageEditor" class="document-paper blank-page-editor" contenteditable="true" spellcheck="true"><p><br></p></div>
 <button class="secondary wide" onclick="clearBlankPage()">Clear Writing</button>
@@ -28,7 +28,7 @@
 <button onclick="formatDoc('bold')"><b>B</b></button><button onclick="formatDoc('italic')"><i>I</i></button><button onclick="formatDoc('underline')"><u>U</u></button>
 <button onclick="formatDoc('insertUnorderedList')">• List</button><button onclick="formatDoc('justifyLeft')">☰</button><button onclick="formatDoc('justifyCenter')">≡</button>
 <select onchange="formatDoc('formatBlock',this.value)"><option value="P">Normal</option><option value="H1">Heading 1</option><option value="H2">Heading 2</option><option value="H3">Heading 3</option></select>
-<select onchange="formatDoc('fontSize',this.value)"><option value="3">Size</option><option value="2">Small</option><option value="4">Large</option><option value="5">XL</option></select>
+<label class="font-size-control">Size <select id="docFontSize" onchange="applyFontSize(this.value)"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option></select></label>
 </div>
 <div class="editor-help">A4 page (210 × 297 mm). Add photos between text, then export as A4 PDF.</div>
 <div id="documentEditor" class="document-paper" contenteditable="true" spellcheck="true"><h2>My Document</h2><p>Start writing here...</p></div>

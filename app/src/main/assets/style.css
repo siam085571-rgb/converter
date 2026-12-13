@@ -31,3 +31,5 @@ body.dark .editor-bottom{background:#111827}
 /* A4 paper proportions for both document writing areas */
 #documentEditor.document-paper{width:100%;max-width:595px;min-height:0;aspect-ratio:210 / 297;margin:12px auto;padding:clamp(18px,5vw,42px);overflow-y:auto;overflow-wrap:anywhere;background:#fff;color:#182235;border:1px solid #dbe2ec;box-shadow:0 3px 12px #0001;}
 #blankPageEditor.blank-page-editor{width:100%;max-width:595px;min-height:0;aspect-ratio:210 / 297;margin:10px auto;padding:clamp(18px,5vw,42px);overflow-y:auto;overflow-wrap:anywhere;background:#fff;color:#182235;border:1px solid #dbe2ec;}
+
+.font-size-control{display:flex;align-items:center;gap:4px;font-size:11px;color:#526176}.font-size-control select{min-width:48px;padding:8px 6px!important}.document-paper .doc-page-break{display:block;break-after:page;page-break-after:always}

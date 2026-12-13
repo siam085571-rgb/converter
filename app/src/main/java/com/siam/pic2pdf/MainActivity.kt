@@ -146,7 +146,7 @@ class MainActivity : Activity() {
                             "text" -> {
                                 val text = block.optString("text").replace("\n", " ")
                                 val tag = block.optString("tag")
-                                paint.textSize = when(tag) { "h1" -> 22f; "h2" -> 18f; "h3" -> 15f; else -> 12f }
+                                paint.textSize = block.optDouble("size", when(tag) { "h1" -> 22.0; "h2" -> 18.0; "h3" -> 15.0; else -> 12.0 }).toFloat().coerceIn(6f, 40f)
                                 val words = text.split(Regex("\\s+")); var line = ""
                                 val lineHeight = paint.textSize * 1.55f
                                 for (word in words) {
