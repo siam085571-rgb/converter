@@ -33,3 +33,14 @@ body.dark .editor-bottom{background:#111827}
 #blankPageEditor.blank-page-editor{width:100%;max-width:595px;min-height:0;aspect-ratio:210 / 297;margin:10px auto;padding:clamp(18px,5vw,42px);overflow-y:auto;overflow-wrap:anywhere;background:#fff;color:#182235;border:1px solid #dbe2ec;}
 
 .font-size-control{display:flex;align-items:center;gap:4px;font-size:11px;color:#526176}.font-size-control select{min-width:48px;padding:8px 6px!important}.document-paper .doc-page-break{display:block;break-after:page;page-break-after:always}
+
+/* True multi-page A4 writing canvas */
+.document-pages{display:flex;flex-direction:column;gap:22px;margin:12px 0 20px}
+.document-page-wrap{width:100%;}
+.page-label{max-width:595px;margin:0 auto 6px;color:#64748b;font-size:12px;font-weight:600;padding:0 3px}
+#documentPages .doc-page{display:block;width:100%;max-width:595px;height:auto;min-height:0;aspect-ratio:210/297;overflow-y:auto;overflow-x:hidden;margin:0 auto;padding:clamp(20px,6vw,48px);background:#fff;color:#182235;border:1px solid #d5dce7;border-radius:2px;box-shadow:0 3px 14px #00014;outline:none;line-height:1.55;white-space:normal;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#documentPages .doc-page:focus{border-color:#7ba8ef}
+#documentPages .doc-page p{min-height:1.4em;margin:0 0 9px}
+#documentPages .doc-page h1{font-size:26px}#documentPages .doc-page h2{font-size:22px}#documentPages .doc-page h3{font-size:18px}
+#documentPages .doc-inserted-image{max-width:100%;height:auto}
+body.dark .page-label{color:#aab6c5}

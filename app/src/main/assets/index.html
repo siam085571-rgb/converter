@@ -31,8 +31,8 @@
 <label class="font-size-control">Size <select id="docFontSize" onchange="applyFontSize(this.value)"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option></select></label>
 </div>
 <div class="editor-help">A4 page (210 × 297 mm). Add photos between text, then export as A4 PDF.</div>
-<div id="documentEditor" class="document-paper" contenteditable="true" spellcheck="true"><h2>My Document</h2><p>Start writing here...</p></div>
-<div class="editor-bottom"><button class="secondary" onclick="insertPageBreak()">＋ Page Break</button><button class="primary" onclick="exportDocumentPdf()">▣ Export PDF</button></div>
+<div class="document-pages" id="documentPages"><section class="document-page-wrap"><div class="page-label">Page 1 · A4</div><div class="document-paper doc-page" contenteditable="true" spellcheck="true" data-page="1"><h2>My Document</h2><p>Start writing here...</p></div></section></div>
+<div class="editor-bottom"><button class="secondary" onclick="addDocumentPage()">＋ Add New A4 Page</button><button class="primary" onclick="exportDocumentPdf()">▣ Export PDF</button></div>
 <input id="editorImageInput" type="file" accept="image/*" multiple hidden>
 </main>
 <main id="imageViewPage" class="hidden"><div class="topline"><a onclick="showTab('convert')">‹ Back</a><b>Image Preview & Edit</b></div><div class="image-view-card"><img id="imageViewPreview" alt="Selected image"></div><div class="tools"><button onclick="editViewedImage('rotate')">↻<small>Rotate</small></button><button onclick="editViewedImage('gray')">◐<small>Grayscale</small></button><button onclick="editViewedImage('bw')">◧<small>B&W</small></button><button onclick="insertViewedImageToDoc()">＋<small>Add to Doc</small></button></div></main>
