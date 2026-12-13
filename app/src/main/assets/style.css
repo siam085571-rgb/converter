@@ -12,3 +12,18 @@
 /* Document editor */
 .editor-toolbar{display:flex;flex-wrap:wrap;gap:6px;background:#eaf0f8;padding:9px;border-radius:12px;margin:8px 0}.editor-toolbar button,.editor-toolbar select{background:#fff;border:1px solid #d5deea;border-radius:7px;padding:9px 11px;color:#263449}.editor-help{font-size:12px;color:#64748b;margin:8px 2px}.document-paper{background:#fff;color:#182235;min-height:62vh;padding:24px 20px;margin:12px 0;border:1px solid #dbe2ec;border-radius:4px;box-shadow:0 3px 12px #0001;outline:none;line-height:1.65;overflow-wrap:anywhere}.document-paper:focus{border-color:#7ba8ef}.document-paper h1{font-size:26px}.document-paper h2{font-size:22px}.doc-inserted-image{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:12px auto;border:1px solid #e5e7eb}.doc-page-break{border-top:2px dashed #9aabc1;color:#718096;text-align:center;font-size:11px;margin:20px 0;padding:8px}.editor-bottom{display:flex;gap:9px;margin:12px 0 25px}.editor-bottom button{flex:1}.image-view-card{min-height:48vh;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px}.image-view-card img{max-width:100%;max-height:55vh;object-fit:contain}.topline button{background:#edf4ff;color:#2462c8;padding:8px;border-radius:8px}
 body.dark .editor-toolbar{background:#1f2937}body.dark .editor-toolbar button,body.dark .editor-toolbar select{background:#111827;color:#e5e7eb;border-color:#4b5563}body.dark .editor-help{color:#aab6c5}
+/* Editor navigation and writing surface fixes */
+#editorPage,#imageViewPage{padding-bottom:24px}
+#documentEditor{display:block;min-height:65vh;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;touch-action:pan-y}
+#documentEditor:empty:before{content:'এখানে লেখা শুরু করুন…';color:#9aa5b5;pointer-events:none}
+#documentEditor p{min-height:1.5em;margin:0 0 10px}
+.editor-toolbar{position:sticky;top:0;z-index:5}
+.editor-bottom{position:sticky;bottom:0;background:#f5f8fc;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:4}
+body.dark .editor-bottom{background:#111827}
+
+/* Blank page editor embedded in the existing Image to PDF screen */
+.compact-toolbar{position:relative;top:auto;display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.compact-toolbar button,.compact-toolbar select{padding:8px 9px;font-size:13px}
+.blank-page-editor{min-height:420px;max-height:none;margin:10px 0;padding:22px 18px;border-radius:5px;overflow-y:auto;white-space:normal}
+.blank-page-editor:empty:before{content:'এখানে লেখা শুরু করুন…';color:#9aa5b5}
+.blank-page-editor p{min-height:1.5em;margin:0 0 10px}

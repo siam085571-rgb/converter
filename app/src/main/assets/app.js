@@ -2,7 +2,7 @@ let images=[],filter='original',rotations={},pdfNameNow='',viewedImageIndex=-1;
 const $=id=>document.getElementById(id);
 function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function enterApp(){$('app').classList.remove('hidden');showTab('home');renderHistory()}
-function showTab(t){let ids=['homePage','convertPage','successPage','historyPage','filesPage','toolsPage','profilePage'];ids.forEach(x=>$(x).classList.add('hidden'));let map={home:'homePage',convert:'convertPage',success:'successPage',history:'historyPage',files:'filesPage',tools:'toolsPage',profile:'profilePage'};$(map[t]||'homePage').classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));$('nav'+t)?.classList.add('selected')}
+function showTab(t){let ids=['homePage','convertPage','editorPage','imageViewPage','successPage','historyPage','filesPage','toolsPage','profilePage'];ids.forEach(x=>$(x)?.classList.add('hidden'));let map={home:'homePage',convert:'convertPage',editor:'editorPage',imageView:'imageViewPage',success:'successPage',history:'historyPage',files:'filesPage',tools:'toolsPage',profile:'profilePage'};$(map[t]||'homePage').classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));$('nav'+t)?.classList.add('selected')}
 function pickImages(){$('fileInput').click()}
 $('fileInput').addEventListener('change',e=>{for(let f of e.target.files)if(f.type.startsWith('image/'))images.push({file:f,rotation:0,filter:'original'});renderImages();showTab('convert');e.target.value=''})
 function renderImages(){$('count').textContent=images.length;$('thumbs').innerHTML='';if(!images.length){$('thumbs').innerHTML='<div class="empty">Select images to begin</div>';return}images.forEach((item,i)=>{let d=document.createElement('div');d.className='thumb';let im=document.createElement('img');im.src=URL.createObjectURL(item.file);im.style.transform=`rotate(${item.rotation}deg)`;im.onclick=()=>openImageView(i);let x=document.createElement('button');x.textContent='×';x.onclick=()=>{images.splice(i,1);renderImages()};let up=document.createElement('button');up.className='move';up.textContent='↑';up.onclick=()=>moveImage(i,-1);let down=document.createElement('button');down.className='move';down.style.top='32px';down.textContent='↓';down.onclick=()=>moveImage(i,1);d.append(im,x,up,down);$('thumbs').append(d)})}
@@ -14,7 +14,74 @@ function autoCropInfo(){toast('Auto edge detection needs an image-processing lib
 function toolInfo(n){toast(n+' is not available in this version yet.')}
 function renameInfo(){toast('Rename the PDF from your phone Files app in Downloads.')}
 function shareInfo(){if(!pdfNameNow){toast('No PDF selected');return}NativeApp.sharePdf(pdfNameNow)}
-async function convertPdf(){if(!images.length){toast('Please select images first');return}toast('Preparing PDF…');try{let data=[];for(const item of images){data.push(await new Promise((resolve,reject)=>{let img=new Image(),url=URL.createObjectURL(item.file);img.onload=()=>{let c=document.createElement('canvas'),ctx=c.getContext('2d');let swap=Math.abs(item.rotation)%180===90;c.width=swap?img.height:img.width;c.height=swap?img.width:img.height;ctx.translate(c.width/2,c.height/2);ctx.rotate(item.rotation*Math.PI/180);ctx.filter=cssFilter(item.filter);ctx.drawImage(img,-img.width/2,-img.height/2);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',Number($('quality').value)/100))};img.onerror=reject;img.src=url}))}NativeApp.createPdf(JSON.stringify(data),$('pdfName').value,Number($('quality').value),$('orientation').value==='Landscape')}catch(e){toast('Could not process selected images')}}
+async function convertPdf(){
+ const panel=$('blankPagePanel');
+ const hasWriting=panel && !panel.classList.contains('hidden') && $('blankPageEditor').innerText.trim().length>0;
+ if(!images.length&&!hasWriting){toast('Add images or tap Add Blank Page and write something first');return}
+ toast('Preparing PDF…');
+ try{
+  const blocks=[];
+  for(const item of images){
+   const data=await new Promise((resolve,reject)=>{
+    const img=new Image(),url=URL.createObjectURL(item.file);
+    img.onload=()=>{
+     const c=document.createElement('canvas'),ctx=c.getContext('2d');
+     const swap=Math.abs(item.rotation)%180===90;
+     c.width=swap?img.height:img.width;c.height=swap?img.width:img.height;
+     ctx.translate(c.width/2,c.height/2);ctx.rotate(item.rotation*Math.PI/180);
+     ctx.filter=cssFilter(item.filter);ctx.drawImage(img,-img.width/2,-img.height/2);
+     URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',Number($('quality').value)/100));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Image could not be read'))};
+    img.src=url;
+   });
+   blocks.push({type:'image',data});
+   blocks.push({type:'breakline'});
+  }
+  if(hasWriting) {
+   blocks.push(...collectInlineDocumentBlocks());
+   const name=($('pdfName').value||'Document').trim();
+   NativeApp.createMixedPdf(JSON.stringify(blocks),name);
+   toast('Creating combined PDF…');
+  } else {
+   const imageData=blocks.filter(b=>b.type==='image').map(b=>b.data);
+   NativeApp.createPdf(JSON.stringify(imageData),$('pdfName').value,Number($('quality').value),$('orientation').value==='Landscape');
+  }
+ }catch(e){toast('Could not prepare PDF: '+(e.message||'Unknown error'))}
+}
+// Optional blank document page embedded directly in the Image-to-PDF screen.
+function toggleBlankPage(){
+ const panel=$('blankPagePanel');
+ panel.classList.toggle('hidden');
+ if(!panel.classList.contains('hidden')) setTimeout(()=>$('blankPageEditor').focus(),100);
+}
+function formatInline(command,value=null){
+ const ed=$('blankPageEditor'); ed.focus();
+ document.execCommand(command,false,value);
+}
+function clearBlankPage(){
+ if(!confirm('Clear the writing on this blank page?')) return;
+ $('blankPageEditor').innerHTML='<p><br></p>';
+}
+function collectInlineDocumentBlocks(){
+ const root=$('blankPageEditor'); const blocks=[];
+ function walk(node,tag='p'){
+  if(node.nodeType===Node.TEXT_NODE){
+   const text=node.textContent.replace(/\\s+/g,' ').trim();
+   if(text) blocks.push({type:'text',text,tag});
+   return;
+  }
+  if(node.nodeType!==Node.ELEMENT_NODE)return;
+  const name=node.tagName.toLowerCase();
+  if(name==='br'){blocks.push({type:'breakline'});return;}
+  if(name==='img'){blocks.push({type:'image',data:node.src});return;}
+  const next=['h1','h2','h3','li'].includes(name)?name:tag;
+  for(const child of node.childNodes) walk(child,next);
+  if(['p','h1','h2','h3','li','div'].includes(name)) blocks.push({type:'breakline'});
+ }
+ for(const child of root.childNodes) walk(child);
+ return blocks;
+}
 function cssFilter(f){return ({gray:'grayscale(1)',bw:'grayscale(1) contrast(2)',document:'grayscale(1) contrast(1.7)',bright:'brightness(1.2)',contrast:'contrast(1.3)',color:'saturate(1.5)'})[f]||'none'}
 function pdfDone(name,pages){pdfNameNow=name;$('successName').textContent=name;$('detailName').textContent=name;$('successPages').textContent=pages+' Pages';$('detailPages').textContent=pages+' Pages';let h=JSON.parse(localStorage.getItem('pic2pdf_history')||'[]');h.unshift({name,pages,date:new Date().toLocaleString()});localStorage.setItem('pic2pdf_history',JSON.stringify(h.slice(0,50)));renderHistory();showTab('success')}
 function pdfFailed(msg){toast('PDF error: '+msg)}
@@ -56,9 +123,13 @@ function pdfDoneFromNative(){}
 
 
 // Word-like offline document editor
-function openEditor(){showTab('editor');setTimeout(()=>$('documentEditor').focus(),100)}
-function formatDoc(command,value=null){$('documentEditor').focus();document.execCommand(command,false,value);}
-function insertPageBreak(){const el=document.createElement('div');el.className='doc-page-break';el.contentEditable='false';el.textContent='— Page Break —';const sel=window.getSelection();if(sel&&sel.rangeCount){sel.getRangeAt(0).insertNode(el);const r=document.createRange();r.setStartAfter(el);r.collapse(true);sel.removeAllRanges();sel.addRange(r)}else $('documentEditor').append(el)}
+let savedEditorRange=null;
+function openEditor(){showTab('editor');setTimeout(()=>{$('documentEditor').focus();if(!$('documentEditor').innerHTML.trim())$('documentEditor').innerHTML='<p><br></p>'},100)}
+function saveEditorSelection(){const ed=$('documentEditor'),sel=window.getSelection();if(sel&&sel.rangeCount&&ed.contains(sel.anchorNode))savedEditorRange=sel.getRangeAt(0).cloneRange()}
+function restoreEditorSelection(){const ed=$('documentEditor');ed.focus();const sel=window.getSelection();if(savedEditorRange){sel.removeAllRanges();sel.addRange(savedEditorRange)}}
+function formatDoc(command,value=null){restoreEditorSelection();document.execCommand(command,false,value);saveEditorSelection()}
+$('documentEditor').addEventListener('keyup',saveEditorSelection);$('documentEditor').addEventListener('mouseup',saveEditorSelection);$('documentEditor').addEventListener('touchend',()=>setTimeout(saveEditorSelection,0));$('documentEditor').addEventListener('input',saveEditorSelection);
+function insertPageBreak(){restoreEditorSelection();const el=document.createElement('div');el.className='doc-page-break';el.contentEditable='false';el.textContent='— Page Break —';const sel=window.getSelection();if(sel&&sel.rangeCount){const r=sel.getRangeAt(0);r.deleteContents();r.insertNode(el);const after=document.createElement('p');after.innerHTML='<br>';el.after(after);const next=document.createRange();next.setStart(after,0);next.collapse(true);sel.removeAllRanges();sel.addRange(next);savedEditorRange=next.cloneRange()}else $('documentEditor').append(el)}
 function addEditorImage(){$('editorImageInput').click()}
 $('editorImageInput').addEventListener('change',async e=>{for(const file of e.target.files){if(!file.type.startsWith('image/'))continue;const data=await fileToDataUrl(file);const img=document.createElement('img');img.src=data;img.className='doc-inserted-image';img.alt='Inserted image';const ed=$('documentEditor');ed.focus();const sel=window.getSelection();if(sel&&sel.rangeCount)sel.getRangeAt(0).insertNode(img);else ed.append(img);const br=document.createElement('p');br.innerHTML='<br>';img.after(br)}e.target.value=''});
 function fileToDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
